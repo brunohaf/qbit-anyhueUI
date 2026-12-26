@@ -4,7 +4,7 @@
 }
 
 /* TODO: Make this less hacky */
-.dark-theme.delete-torrent-dialog { background: #303030; }
+.dark-theme.delete-torrent-dialog { background: var(--page-background, #191a1b); }
 
 .delete-disk-msg { line-height: 20px; }
 

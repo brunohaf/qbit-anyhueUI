@@ -1,0 +1,5 @@
+/* Edit the colors here, then hard-reload the page. No rebuild needed. */
+:root {
+  --page-background: #191a1b; /* dark theme: area behind the panels */
+  --surface-background: #191a1b; /* dark theme: sidebar, table, dialogs, menus */
+}

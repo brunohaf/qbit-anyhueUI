@@ -114,6 +114,26 @@ export class TorrentDataStoreService {
     return this.torrent_http_service.MoveTorrents(torrents.map(elem => elem.hash), destination);
   }
 
+  public CreateCategory(category: string): Observable<any> {
+    return this.torrent_http_service.CreateCategory(category);
+  }
+
+  public SetCategory(tor: Torrent[], category: string): Observable<any> {
+    return this.torrent_http_service.SetCategory(tor.map(elem => elem.hash), category);
+  }
+
+  public CreateTags(tags: string): Observable<any> {
+    return this.torrent_http_service.CreateTags(tags);
+  }
+
+  public AddTags(tor: Torrent[], tags: string): Observable<any> {
+    return this.torrent_http_service.AddTags(tor.map(elem => elem.hash), tags);
+  }
+
+  public RemoveTags(tor: Torrent[], tags?: string): Observable<any> {
+    return this.torrent_http_service.RemoveTags(tor.map(elem => elem.hash), tags);
+  }
+
   public PauseTorrents(tor: Torrent[]): Observable<any> {
     return this.torrent_http_service.PauseTorrents(tor.map(elem => elem.hash));
   }
@@ -195,6 +215,7 @@ export class TorrentDataStoreService {
     if(this.TorrentMainData) {
       this.updateServerStatus(data.server_state);
       this.updateTorrentChanges(data);
+      this.updateCategoriesAndTags(data);
     } else {
       this.TorrentMainData = data;
     }
@@ -237,6 +258,18 @@ export class TorrentDataStoreService {
     for(const key of Object.keys(data)){
       this.TorrentMainData.server_state[key] = data[key];
     }
+  }
+
+  /** Apply added and removed categories and tags from a partial update */
+  private updateCategoriesAndTags(data: MainData): void {
+    const categories = { ...this.TorrentMainData.categories, ...data.categories };
+    (data.categories_removed || []).forEach(name => delete categories[name]);
+
+    const removed = data.tags_removed || [];
+    const tags = new Set([...(this.TorrentMainData.tags || []), ...(data.tags || [])]);
+
+    this.TorrentMainData.categories = categories;
+    this.TorrentMainData.tags = [...tags].filter(tag => !removed.includes(tag));
   }
 
   /** Handle partial changes to torrent information.

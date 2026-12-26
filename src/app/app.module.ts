@@ -63,6 +63,7 @@ import { ErrorSnackbarComponent } from './services/notifications/snackbar/error-
 import { InfoSnackbarComponent } from './services/notifications/snackbar/info-snackbar/info-snackbar.component';
 import { DragAndDropFilesDirective } from './drag-and-drop-files.directive';
 import { RateLimitsDialogComponent } from './modals/rate-limits-dialog/rate-limits-dialog.component';
+import { NamePromptDialogComponent } from './modals/name-prompt-dialog/name-prompt-dialog.component';
 import { ChipLabelComponent } from './chip-label/chip-label.component';
 import { TagModule } from 'primeng/tag';
 import { ContextMenuModule } from 'primeng/contextmenu';
@@ -107,6 +108,7 @@ if(!environment.production){
     InfoSnackbarComponent,
     DragAndDropFilesDirective,
     RateLimitsDialogComponent,
+    NamePromptDialogComponent,
     ChipLabelComponent,
     StatisticsDialogComponent
   ],

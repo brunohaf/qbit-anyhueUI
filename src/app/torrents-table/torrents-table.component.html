@@ -79,7 +79,7 @@
             [ngClass]="{selected: isSelected(torrent)}"
 
             (click)="handleTorrentSelected(torrent)"
-            (contextmenu)="torrentRightClicked = torrent"
+            (contextmenu)="handleRightClick(torrent)"
 
             [pContextMenuRow]="torrent"
           >

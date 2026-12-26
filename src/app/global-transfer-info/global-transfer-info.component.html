@@ -35,6 +35,11 @@
         <span>Statistics</span> 
       </button>  
 
+      <button mat-stroked-button color="default" (click)="openSettingsDialog()" style="margin: 0 10px 10px;">
+        <mat-icon>settings</mat-icon> &nbsp;
+        <span>Settings</span>
+      </button>
+
       <mat-divider class="spaced" [inset]="true"></mat-divider>
 
       <section id="disk_summary">
@@ -159,7 +164,7 @@
         </div>
 
         <mat-chip-list *ngIf="filterTrackersOpen" chipListSelectable="true" focused="true" [selectable]="true">
-          <mat-chip style="padding: 7px; overflow: hidden; overflow-x: auto;" *ngFor="let tracker of trackerList()" (click)="handleFilterTrackerSelect(tracker)" [selected]="isSelected(tracker)">
+          <mat-chip style="padding: 7px; overflow: hidden; overflow-x: auto;" *ngFor="let tracker of trackerList()" (click)="handleFilterTrackerSelect(tracker)" [selected]="isSelected(tracker, 'filter_tracker')">
             <div class="row">
               <h4 style="margin: 0; margin-right: 5px; overflow: visible;">
                 ({{mainData.trackers[tracker].length}})
@@ -169,6 +174,54 @@
                 {{pp.pretty_print_tracker(tracker)}}
               </h4>
             </div>
+          </mat-chip>
+        </mat-chip-list>
+        <br/>
+
+        <div (click)="toggleCategories()" class="row space-between cursor-pointer">
+          <h4>Categories</h4>
+          <mat-icon *ngIf="!filterCategoriesOpen">expand_more</mat-icon>
+          <mat-icon *ngIf="filterCategoriesOpen">expand_less</mat-icon>
+        </div>
+
+        <mat-chip-list *ngIf="filterCategoriesOpen" [selectable]="true">
+          <mat-chip color="default" (click)="handleFilterCategorySelect('')" [selected]="isSelected('', 'filter_category')">
+            <mat-icon style="color: gray">folder_open</mat-icon>
+            <h4>Uncategorized ({{categoryCount('')}})</h4>
+          </mat-chip>
+
+          <mat-chip color="default" *ngFor="let item of categoryList()" (click)="handleFilterCategorySelect(item)" [selected]="isSelected(item, 'filter_category')">
+            <mat-icon style="color: gray">folder</mat-icon>
+            <h4>{{item}} ({{categoryCount(item)}})</h4>
+          </mat-chip>
+
+          <mat-chip color="default" (click)="createCategory()">
+            <mat-icon style="color: gray">add</mat-icon>
+            <h4>New category</h4>
+          </mat-chip>
+        </mat-chip-list>
+        <br/>
+
+        <div (click)="toggleTags()" class="row space-between cursor-pointer">
+          <h4>Tags</h4>
+          <mat-icon *ngIf="!filterTagsOpen">expand_more</mat-icon>
+          <mat-icon *ngIf="filterTagsOpen">expand_less</mat-icon>
+        </div>
+
+        <mat-chip-list *ngIf="filterTagsOpen" [selectable]="true">
+          <mat-chip color="default" (click)="handleFilterTagSelect('')" [selected]="isSelected('', 'filter_tag')">
+            <mat-icon style="color: gray">label_off</mat-icon>
+            <h4>Untagged ({{tagCount('')}})</h4>
+          </mat-chip>
+
+          <mat-chip color="default" *ngFor="let item of tagList()" (click)="handleFilterTagSelect(item)" [selected]="isSelected(item, 'filter_tag')">
+            <mat-icon style="color: gray">label</mat-icon>
+            <h4>{{item}} ({{tagCount(item)}})</h4>
+          </mat-chip>
+
+          <mat-chip color="default" (click)="createTags()">
+            <mat-icon style="color: gray">add</mat-icon>
+            <h4>New tag</h4>
           </mat-chip>
         </mat-chip-list>
       </section>

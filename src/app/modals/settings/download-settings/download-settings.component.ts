@@ -24,7 +24,7 @@ export class DownloadSettingsComponent implements OnInit {
     create_subfolder_enabled: true,
     preallocate_all: false,
     incomplete_files_ext: false,
-    start_paused_enabled: false,
+    add_stopped_enabled: false,
   };
 
   common_validations = [Validators.min(0)];
@@ -51,7 +51,7 @@ export class DownloadSettingsComponent implements OnInit {
         create_subfolder_enabled: pref.create_subfolder_enabled,
         preallocate_all: pref.preallocate_all,
         incomplete_files_ext: pref.incomplete_files_ext,
-        start_paused_enabled: pref.start_paused_enabled
+        add_stopped_enabled: pref.add_stopped_enabled
       }
     });
   }

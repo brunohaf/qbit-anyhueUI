@@ -40,13 +40,15 @@ export interface Torrent {
     ratio: number,
     /** Estimated time until torrent finishes, in seconds */
     eta: number,
-    state: "forcedUP" | "error" | "pausedUP" | "pausedDL" |
+    state: "forcedUP" | "error" | "stoppedUP" | "stoppedDL" |
     "queuedUP" | "queuedDL" | "uploading" | "stalledUP" |
     "checkingUP" | "checkingDL" | "downloading" | "stalledDL" |
     "metaDL" | "moving" | "forcedDL" | "unknown",
     seq_dl: boolean,
     f_l_piece_prio: boolean,
     category: string,
+    /** Comma-separated tag names */
+    tags: string,
     super_seeding: boolean,
     force_start: boolean,
     save_path: string,
@@ -92,9 +94,12 @@ export interface MainData {
     /** List of hashes of torrents removed since last request. */
     torrents_removed: string[],
 
-    /** List of categories added since last request. */
-    categories: string[],
+    /** Categories added or changed since last request, keyed by name. */
+    categories: { [name: string]: { name?: string, savePath?: string } },
     categories_removed: string[],
+    /** List of tags added since last request. */
+    tags: string[],
+    tags_removed: string[],
     queueing: boolean,
     server_state: GlobalTransferInfo
 
@@ -210,7 +215,7 @@ export interface DownloadSettings {
   incomplete_files_ext: boolean,
 
   /** True if torrents should be added in a Paused state */
-  start_paused_enabled: boolean,
+  add_stopped_enabled: boolean,
 }
 
 /** Various speed-related settings. */
@@ -260,7 +265,9 @@ export interface WebUISettings {
   notifications?: WebUINotificationSettings
   filters?: {
     status_open: boolean,
-    tracker_open: boolean
+    tracker_open: boolean,
+    category_open?: boolean,
+    tag_open?: boolean
   }
 }
 

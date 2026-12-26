@@ -1,3 +1,4 @@
+import { NamePromptDialogComponent } from '../modals/name-prompt-dialog/name-prompt-dialog.component';
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { MainData, Torrent, UserPreferences } from '../../utils/Interfaces';
 
@@ -54,6 +55,7 @@ export class TorrentsTableComponent implements OnInit {
   // Context menu items
   public contextMenuItems: MenuItem[];
   public contextMenuSelectedTorrent: Torrent;
+  private baseMenuItems: MenuItem[];
 
   public isMobileUser = IsMobileUser();
 
@@ -105,7 +107,7 @@ export class TorrentsTableComponent implements OnInit {
       }
     });
 
-    this.contextMenuItems = [
+    this.contextMenuItems = this.baseMenuItems = [
       { label: 'More Info', icon: 'pi pi-fw pi-info-circle', command: () => this.openInfoTorrentDialog(null, this.torrentRightClicked) },
       { label: 'Pause', icon: 'pi pi-fw pi-pause', command: () => this.pauseTorrentsBulk(this.selection.selected) },
       { label: 'Resume', icon: 'pi pi-fw pi-play', command: () => this.resumeTorrentsBulk(this.selection.selected) },
@@ -125,6 +127,66 @@ export class TorrentsTableComponent implements OnInit {
 
   ngOnDestroy(): void { }
 
+  /** Rebuild the context menu so it lists the current categories and tags */
+  handleRightClick(torrent: Torrent): void {
+    this.torrentRightClicked = torrent;
+
+    const selected = this.selection.selected;
+    const targets = selected.some(tor => tor.hash === torrent.hash) ? [...selected] : [torrent];
+
+    const data = this.data_store.GetTorrentData();
+    const categories = Object.keys(data.categories || {}).sort();
+    const tags = [...(data.tags || [])].sort();
+    const currentTags = torrent.tags ? torrent.tags.split(', ') : [];
+    const check = (on: boolean) => on ? 'pi pi-fw pi-check' : 'pi pi-fw';
+
+    const categoryMenu: MenuItem = { label: 'Category', icon: 'pi pi-fw pi-bookmark', items: [
+      { label: 'New...', icon: 'pi pi-fw pi-plus', command: () => this.assignNewCategory(targets) },
+      { label: 'Reset', icon: 'pi pi-fw pi-times', command: () => this.apply(this.data_store.SetCategory(targets, ''), 'Category reset.') },
+      ...categories.map(name => ({
+        label: name,
+        icon: check(torrent.category === name),
+        command: () => this.apply(this.data_store.SetCategory(targets, name), `Category set to "${name}".`)
+      }))
+    ]};
+
+    const tagMenu: MenuItem = { label: 'Tags', icon: 'pi pi-fw pi-tags', items: [
+      { label: 'Add...', icon: 'pi pi-fw pi-plus', command: () => this.assignNewTags(targets) },
+      { label: 'Remove All', icon: 'pi pi-fw pi-times', command: () => this.apply(this.data_store.RemoveTags(targets), 'Tags removed.') },
+      ...tags.map(tag => ({
+        label: tag,
+        icon: check(currentTags.includes(tag)),
+        command: () => currentTags.includes(tag)
+          ? this.apply(this.data_store.RemoveTags(targets, tag), `Tag "${tag}" removed.`)
+          : this.apply(this.data_store.AddTags(targets, tag), `Tag "${tag}" added.`)
+      }))
+    ]};
+
+    this.contextMenuItems = [...this.baseMenuItems, {}, categoryMenu, tagMenu];
+  }
+
+  private assignNewCategory(targets: Torrent[]): void {
+    NamePromptDialogComponent.ask(this.moveTorrentDialog, { title: 'New category', label: 'Category name' }).subscribe(name => {
+      const assign = () => this.apply(this.data_store.SetCategory(targets, name), `Category set to "${name}".`);
+      if(this.data_store.GetTorrentData().categories?.[name]) { return assign(); }
+
+      this.data_store.CreateCategory(name).subscribe(assign, () => this.showError());
+    });
+  }
+
+  private assignNewTags(targets: Torrent[]): void {
+    NamePromptDialogComponent.ask(this.moveTorrentDialog, { title: 'Add tags', label: 'Tags, comma separated' })
+      .subscribe(tags => this.apply(this.data_store.AddTags(targets, tags), 'Tags added.'));
+  }
+
+  private apply(request: Observable<any>, message: string): void {
+    request.subscribe(() => this.snackbar.enqueueSnackBar(message), () => this.showError());
+  }
+
+  private showError(): void {
+    this.snackbar.enqueueSnackBar('qBittorrent rejected the change.', { type: 'error' });
+  }
+
   /** Whether the number of selected elements matches the total number of rows. */
   isAllSelected() {
     const numSelected = this.selection.selected.length;
@@ -138,7 +200,7 @@ export class TorrentsTableComponent implements OnInit {
   }
 
   isTorrentPaused(tor: Torrent): boolean {
-    return tor.state === "pausedDL" || tor.state === "pausedUP";
+    return tor.state === "stoppedDL" || tor.state === "stoppedUP";
   }
 
   getFileSizeString(size: number): string         { return this.pp.pretty_print_file_size(size); }
@@ -215,7 +277,15 @@ export class TorrentsTableComponent implements OnInit {
       this.filteredTorrentData = (this.filteredTorrentData.length === 0 && this.torrentSearchValue === '' ? this.allTorrentData : this.filteredTorrentData)
       .filter((tor: Torrent) => {
         // Special case for when we consider all torrents
-        if(this.torrentFilterBy.value === 'All') return true;
+        if(this.torrentFilterBy.type === 'filter_status' && this.torrentFilterBy.value === 'All') return true;
+
+        if(this.torrentFilterBy.type === 'filter_category')
+          return (tor.category || '') === this.torrentFilterBy.value;
+
+        if(this.torrentFilterBy.type === 'filter_tag') {
+          const tags = tor.tags ? tor.tags.split(', ') : [];
+          return this.torrentFilterBy.value === '' ? tags.length === 0 : tags.includes(this.torrentFilterBy.value);
+        }
 
         if(this.torrentFilterBy.type === 'filter_status')
           return Constants.TORRENT_STATE_MAPPING[this.torrentFilterBy.value]?.includes(tor.state);

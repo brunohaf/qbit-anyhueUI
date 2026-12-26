@@ -15,6 +15,8 @@ $my-app-theme: map_merge($my-app-theme, (background: $background));
 .dark-theme {
     color: $light-primary-text;
     $dark-theme: mat-dark-theme($dark-primary, $dark-accent, $dark-warn);
+    $dark-background: map_merge(map-get($dark-theme, background), (background: $bg-surface-0, card: $bg-surface-dark-0, dialog: $bg-surface-dark-0));
+    $dark-theme: map_merge($dark-theme, (background: $dark-background));
 
     @include angular-material-theme($dark-theme);
 }
