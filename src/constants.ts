@@ -71,7 +71,7 @@ export class Constants {
    * For example, the state "Error" may apply to any of: `['error', 'stalledDL', 'unknown', etc...]`
    */
   static TORRENT_STATE_MAPPING = {
-    'Downloading': ['downloading', 'stoppedUP'],
+    'Downloading': ['downloading', 'stoppedDL'],
     'Seeding': ['uploading', 'stalledUP', 'forcedUP'],
     'Completed': ['uploading', 'stalledUP', 'forcedUP'],
     'Resumed': ['uploading', 'stalledUP', 'forcedUP'],

@@ -27,9 +27,7 @@ Still here from the original:
 * Local and qBittorrent preferences
 * Light and dark themes
 
-<img src="builds/images/home_page_dark.png" alt="Home page of the original qBit MatUI"/>
-
-<sub>This screenshot is from the original qBit MatUI. The colors and sidebar here look a bit different.</sub>
+<img src="builds/images/home_page_dark.png" alt="qbit-anyhueUI home page with category and tag filters"/>
 
 ## Install
 
