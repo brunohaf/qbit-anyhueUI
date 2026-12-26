@@ -1,3 +1,5 @@
+import { NamePromptDialogComponent } from '../modals/name-prompt-dialog/name-prompt-dialog.component';
+import { SnackbarService } from '../services/notifications/snackbar.service';
 import { Component, OnInit } from '@angular/core';
 import { MatDialogRef, MatDialog } from '@angular/material/dialog';
 import { TorrentDataStoreService } from 'src/app/services/torrent-management/torrent-data-store.service';
@@ -12,6 +14,7 @@ import { TorrentFilter, TorrentFilterService } from '../services/torrent-filter-
 import { PrettyPrintTorrentDataService } from '../services/pretty-print-torrent-data.service';
 import { ApplicationConfigService } from '../services/app/application-config.service';
 import { StatisticsDialogComponent } from '../modals/statistics-dialog/statistics-dialog.component';
+import { SettingsComponent } from '../modals/settings/settings.component';
 
 @Component({
   selector: 'app-global-transfer-info',
@@ -34,10 +37,13 @@ export class GlobalTransferInfoComponent implements OnInit {
   // Toggle filter views
   public filterStatusOpen: boolean;
   public filterTrackersOpen: boolean;
+  public filterCategoriesOpen: boolean;
+  public filterTagsOpen: boolean;
 
   constructor(private data_store: TorrentDataStoreService, private networkInfo: NetworkConnectionInformationService, private units_helper:
               UnitsHelperService, public pp: PrettyPrintTorrentDataService, private rateLimitDialog: MatDialog, private filterService: TorrentFilterService, 
-              private theme: ThemeService, private appConfig: ApplicationConfigService, public statisticsDialog: MatDialog) { }
+              private theme: ThemeService, private appConfig: ApplicationConfigService, public statisticsDialog: MatDialog,
+              private snackbar: SnackbarService) { }
 
   ngOnInit(): void {
     this.isDarkTheme = this.theme.getThemeSubscription();
@@ -59,6 +65,8 @@ export class GlobalTransferInfoComponent implements OnInit {
     this.appConfig.getUserPreferencesSubscription().subscribe(userPref => {
       this.filterStatusOpen = userPref.web_ui_options?.filters?.status_open;
       this.filterTrackersOpen = userPref.web_ui_options?.filters?.tracker_open;
+      this.filterCategoriesOpen = userPref.web_ui_options?.filters?.category_open;
+      this.filterTagsOpen = userPref.web_ui_options?.filters?.tag_open;
     })
   }
 
@@ -75,6 +83,54 @@ export class GlobalTransferInfoComponent implements OnInit {
       trackers.push(t)
 
     return trackers;
+  }
+
+  toggleCategories() { this.appConfig.toggleFilterCategoriesOpen() }
+  toggleTags() { this.appConfig.toggleFilterTagsOpen() }
+
+  categoryList(): string[] { return Object.keys(this.mainData?.categories || {}).sort(); }
+
+  tagList(): string[] { return [...(this.mainData?.tags || [])].sort(); }
+
+  categoryCount(category: string): number {
+    return (this.mainData?.torrents || []).filter(tor => (tor.category || '') === category).length;
+  }
+
+  tagCount(tag: string): number {
+    return (this.mainData?.torrents || [])
+      .filter(tor => tag === '' ? !tor.tags : tor.tags?.split(', ').includes(tag)).length;
+  }
+
+  createCategory() {
+    NamePromptDialogComponent.ask(this.statisticsDialog, { title: 'New category', label: 'Category name' }).subscribe(name =>
+      this.data_store.CreateCategory(name).subscribe(null, () => this.showError('Could not create the category.')));
+  }
+
+  createTags() {
+    NamePromptDialogComponent.ask(this.statisticsDialog, { title: 'New tags', label: 'Tags, comma separated' }).subscribe(tags =>
+      this.data_store.CreateTags(tags).subscribe(null, () => this.showError('Could not create the tags.')));
+  }
+
+  private showError(message: string) { this.snackbar.enqueueSnackBar(message, { type: 'error' }); }
+
+  handleFilterCategorySelect(category: string) {
+    this.filteringBy = { type: 'filter_category', value: category };
+    this.filterService.updateFilter(this.filteringBy);
+  }
+
+  handleFilterTagSelect(tag: string) {
+    this.filteringBy = { type: 'filter_tag', value: tag };
+    this.filterService.updateFilter(this.filteringBy);
+  }
+
+  openSettingsDialog() {
+    this.statisticsDialog.open(SettingsComponent, {
+      panelClass: "generic-dialog",
+      minWidth: "60%",
+      height: "85vh",
+      autoFocus: false,
+      disableClose: true
+    });
   }
 
   openStatisticsDialog() {
@@ -136,7 +192,9 @@ export class GlobalTransferInfoComponent implements OnInit {
     return this.theme.getCurrentValue();
   }
 
-  isSelected(chip: string) { return this.filteringBy.value === chip }
+  isSelected(chip: string, type: TorrentFilter['type'] = 'filter_status') {
+    return this.filteringBy.type === type && this.filteringBy.value === chip;
+  }
 
   async toggleAltSpeedLimits() {
     this.isAltSpeedEnabled = !this.isAltSpeedEnabled

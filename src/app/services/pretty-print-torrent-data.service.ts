@@ -16,7 +16,7 @@ export class PrettyPrintTorrentDataService {
   constructor( private UnitConversion: UnitsHelperService ) { }
 
   /** Get nice string version of status
-   * e.g. "forcedUP" => "Seeding", "pausedDL" => "Paused", etc.
+   * e.g. "forcedUP" => "Seeding", "stoppedDL" => "Paused", etc.
    *
    */
   pretty_print_status(status: string): string {
@@ -25,8 +25,8 @@ export class PrettyPrintTorrentDataService {
       forcedUP: "Seeding",
       forceDL: "Downloading",
       error: "Error",
-      pausedUP :"Paused",
-      pausedDL: "Paused",
+      stoppedUP :"Paused",
+      stoppedDL: "Paused",
       queuedUP: "Queued",
       queuedDL: "Queued",
       uploading: "Seeding",

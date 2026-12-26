@@ -22,7 +22,7 @@ export class TorrentFilterService {
 
 export type TorrentFilter = {
   /** What is being filtered. */
-  type: '' | 'filter_status' | 'filter_tracker',
+  type: '' | 'filter_status' | 'filter_tracker' | 'filter_category' | 'filter_tag',
 
   /** The value to filter by */
   value: string

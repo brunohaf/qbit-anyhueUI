@@ -87,6 +87,16 @@ export class ApplicationConfigService {
     this._persistWebUIOptions(true)
   }
 
+  toggleFilterCategoriesOpen() {
+    this.user_preferences.web_ui_options.filters.category_open = !this.user_preferences.web_ui_options.filters.category_open;
+    this._persistWebUIOptions(true)
+  }
+
+  toggleFilterTagsOpen() {
+    this.user_preferences.web_ui_options.filters.tag_open = !this.user_preferences.web_ui_options.filters.tag_open;
+    this._persistWebUIOptions(true)
+  }
+
   /** 
    * Update column width with change in width provided. 
    * 

@@ -27,7 +27,9 @@ export class ApplicationDefaults {
     },
     filters: {
       status_open: true,
-      tracker_open: false
+      tracker_open: false,
+      category_open: false,
+      tag_open: false
     }
   }
 }

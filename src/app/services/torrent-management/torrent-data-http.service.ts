@@ -301,6 +301,37 @@ export class TorrentDataHTTPService {
    * @param hashes List of torrent hashes to send
    * @param body The body to use; default is FormData with hashes joined by "|"
    */
+  private sendFormPOST(endpoint: string, fields: { [key: string]: string }): Observable<any> {
+    const body = new FormData();
+    Object.keys(fields).forEach(key => body.append(key, fields[key]));
+
+    return this.sendTorrentHashesPOST(this.http_endpoints.root + endpoint, [], null, body);
+  }
+
+  CreateCategory(category: string): Observable<any> {
+    return this.sendFormPOST(this.http_endpoints.createCategory, { category });
+  }
+
+  SetCategory(hashes: string[], category: string): Observable<any> {
+    return this.sendFormPOST(this.http_endpoints.setCategory, { hashes: hashes.join("|"), category });
+  }
+
+  CreateTags(tags: string): Observable<any> {
+    return this.sendFormPOST(this.http_endpoints.createTags, { tags });
+  }
+
+  AddTags(hashes: string[], tags: string): Observable<any> {
+    return this.sendFormPOST(this.http_endpoints.addTags, { hashes: hashes.join("|"), tags });
+  }
+
+  /** Remove tags from torrents. Omitting tags removes all of them. */
+  RemoveTags(hashes: string[], tags?: string): Observable<any> {
+    const fields: { [key: string]: string } = { hashes: hashes.join("|") };
+    if(tags) { fields.tags = tags; }
+
+    return this.sendFormPOST(this.http_endpoints.removeTags, fields);
+  }
+
   private sendTorrentHashesPOST(endpoint: string, hashes: string[], options?: any, body?: any): Observable<any> {
 
     // Do not send cookies in dev mode

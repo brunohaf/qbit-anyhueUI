@@ -75,6 +75,9 @@ export class LoginPageComponent implements OnInit {
       else                    { window.location.reload(); }
     }
     catch (error) {
+      // qBittorrent 5.2+ answers 401 for bad credentials
+      if(error.status === 401) { this.incorrect_creds = true; this.loading = false; return; }
+
       // If 403, then too many login attmepts
       console.log("got error", error);
       alert("Too many login attempts!");

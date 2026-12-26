@@ -71,13 +71,13 @@ export class Constants {
    * For example, the state "Error" may apply to any of: `['error', 'stalledDL', 'unknown', etc...]`
    */
   static TORRENT_STATE_MAPPING = {
-    'Downloading': ['downloading', 'pausedUP'],
+    'Downloading': ['downloading', 'stoppedDL'],
     'Seeding': ['uploading', 'stalledUP', 'forcedUP'],
     'Completed': ['uploading', 'stalledUP', 'forcedUP'],
     'Resumed': ['uploading', 'stalledUP', 'forcedUP'],
-    'Paused': ['pausedUP', 'pausedDL'],
+    'Paused': ['stoppedUP', 'stoppedDL'],
     'Active': ['uploading', 'downloading', 'metaDL', 'forcedUP', 'forcedDL', 'forcedMetaDL'],
-    'Inactive': ['pausedUP', 'pausedDL', 'queuedUP', 'queuedDL', 'stalledUP'],
+    'Inactive': ['stoppedUP', 'stoppedDL', 'queuedUP', 'queuedDL', 'stalledUP'],
     'Stalled': ['stalledUP', 'stalledDL'],
     'Errored': ['error', 'missingFiles', 'unknown', 'stalledDL'],
   }
