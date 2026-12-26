@@ -4,19 +4,19 @@
 
 # qbit-anyhueUI
 
-This is a fork of [qBit MatUI](https://github.com/bill-ahmed/qbit-matUI) by [Bilal Ahmed](https://github.com/bill-ahmed). They built the clean material-style web UI for [qBittorrent](https://github.com/qbittorrent/qBittorrent), and much of this guide is theirs too. Thank you!
+This is a fork of [qBit MatUI](https://github.com/bill-ahmed/qbit-matUI) by [Bilal Ahmed](https://github.com/bill-ahmed). They built the material-style web UI for [qBittorrent](https://github.com/qbittorrent/qBittorrent), and much of this guide is theirs too. Thank you!
 
-I wanted it to work with qBittorrent 5, to organize my torrents with categories and tags, and to choose my own background color. So here we are.
+I wanted it to work with qBittorrent 5, to organize my torrents with categories and tags, and to choose my own background color.
 
 ## What you get
 
 New in this fork:
 
-* **Categories and tags.** Filter by them in the sidebar, create new ones there, or right-click a torrent to assign them.
-* **Your own dark background.** Change two lines of CSS. No rebuild needed.
-* **qBittorrent 5 support.** Pause, resume and torrent states work with the new API.
-* **A Settings button** in the sidebar.
-* **A clearer login error** when your password is wrong on qBittorrent 5.2+.
+* Categories and tags: filter by them in the sidebar, create new ones there, or right-click a torrent to assign them
+* Your own dark background, set with two lines of CSS and no rebuild
+* qBittorrent 5 support, so pause, resume and torrent states work with the new API
+* A Settings button in the sidebar
+* A clearer login error when your password is wrong on qBittorrent 5.2+
 
 Still here from the original:
 
@@ -39,33 +39,23 @@ There are no ready-made releases for this fork yet, so you build it yourself. Th
 
 ### 1. Build it
 
-All you need is Docker. From the repository folder, in PowerShell or a Unix shell:
+With Node.js 16 and npm, from the repository folder:
 
 ```sh
-docker run --rm -v "${PWD}:/app" -v /app/node_modules -v npm-cache:/root/.npm -w /app node:16 sh -c "npm ci && npm run build_prod && npm run ng -- build --project=login --prod"
+npm ci
+npm run build_prod
+npm run ng -- build --project=login --prod
 ```
 
 You'll get the main UI in `dist/qbit-WebUI` and the login page in `dist/login`.
 
-### 2. Copy it over
+### 2. Put the files in a folder
 
-qBittorrent wants one folder with two folders inside: `private/` for the main UI and `public/` for the login page.
-
-To send it to a server over SSH, replace `user@server` and `<ui-folder>`:
-
-```sh
-ssh user@server "mkdir -p <ui-folder> && rm -rf <ui-folder>/private <ui-folder>/public"
-scp -r dist/qbit-WebUI user@server:<ui-folder>/private
-scp -r dist/login user@server:<ui-folder>/public
-```
-
-A relative `<ui-folder>` starts from your home folder on the server. If qBittorrent runs on this same computer, just copy the two folders and rename them.
+Pick any folder qBittorrent can read. Copy `dist/qbit-WebUI` into it as `private/`, and `dist/login` as `public/`.
 
 ### 3. Turn it on
 
-In qBittorrent, go to **Tools > Options > Web UI**, tick **Use alternative Web UI** and point it at `<ui-folder>`.
-
-Running qBittorrent in Docker? Mount `<ui-folder>` into the container (say, at `/qbit-anyhue`) and use that path instead.
+In qBittorrent, go to **Tools > Options > Web UI**, tick **Use alternative Web UI** and point it at that folder.
 
 ## Change the colors
 
@@ -78,21 +68,26 @@ The dark theme reads its background colors from `theme.css`:
 }
 ```
 
-Before building, edit `src/assets/theme.css`. Already installed? Edit `private/assets/theme.css` and hard-reload the page. Just remember that installing a new build overwrites it.
+Before building, edit `src/assets/theme.css`. Already installed? Edit `private/assets/theme.css` and hard-reload the page. Installing a new build overwrites that file.
 
-## Hack on it
+## Development
 
-You'll need Node.js, Docker and docker-compose.
+You'll need Node.js 16 and a running qBittorrent 5.
 
-1. Open `dev/docker-compose.yml` and change the image to `linuxserver/qbittorrent:latest`. The committed one is 4.4.5, which is too old for this fork.
+1. Run `npm ci`, then `npm run dev`. For the login page, run `npm run dev-login` in a second terminal.
+2. In qBittorrent, go to **Tools > Options > Web UI**, turn on the alternative Web UI and point it at the `dev/www` folder of this repository.
+3. Open the qBittorrent Web UI in your browser.
+
+For a throwaway qBittorrent, I recommend Docker:
+
+1. In `dev/docker-compose.yml`, change the image to `linuxserver/qbittorrent:latest`. The committed one is 4.4.5, which is too old for this fork.
 2. In `dev/`, run `docker-compose up -d`.
-3. Back in the repository folder, run `npm ci`, then `npm run dev`. For the login page, run `npm run dev-login` in a second terminal.
-4. Open `http://localhost:8090/` and sign in as `admin`. The temporary password is in `docker logs qbit-matUI-dev-container`.
-5. In **Tools > Options > Web UI**, turn on the alternative Web UI and set its location to `/www`.
+3. Open `http://localhost:8090/` and sign in as `admin`. The temporary password is in `docker logs qbit-matUI-dev-container`.
+4. Set the alternative Web UI location to `/www`.
 
 The app rebuilds when you save. Hard-reload (`CTRL + SHIFT + R` on Windows) to see your changes.
 
-Two config files are worth knowing about:
+The config files are here:
 
 * `src/assets/config.json` and `config.prod.json` hold general settings, such as the path delimiter (Unix or Windows).
 * `src/assets/http_config.json` holds the API endpoints.
